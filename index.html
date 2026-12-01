@@ -278,6 +278,8 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
 .done .script{font-size:clamp(44px,5vw,64px);color:var(--red)}
 .done p{color:var(--mute);margin-top:var(--s2)}
 .cond{transition:opacity .3s}
+.veg-row{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.rf .hint{flex:1;min-width:200px;font-size:14px;line-height:1.6;color:var(--soft);font-style:italic}
 .rf.no .cond{opacity:.35;pointer-events:none}
 
 /* ================= GIFT ================= */
@@ -409,6 +411,8 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
   #dBtns{display:grid;grid-template-columns:1fr;gap:10px}
   #dBtns .btn{width:100%;padding:0 12px}
   .rf .submit .btn{width:100%}
+  .veg-row{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+  .rf .hint{min-width:0}
   .gift .btn{width:100%}
   /* album 2 cột: ảnh rộng xen kẽ cặp ảnh vuông → cân hai bên */
   .album{grid-template-columns:1fr 1fr;grid-auto-rows:44vw}
@@ -571,10 +575,12 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
       <div class="full"><span class="lab">Quý khách sẽ tham dự?</span>
         <div class="seg" id="segAttend"><button type="button" data-v="Có" class="on">Sẽ tham dự</button><button type="button" data-v="Không">Rất tiếc, không thể tham dự</button></div></div>
       <div class="cond"><span class="lab">Số người tham dự</span>
-        <div class="stepper"><button type="button" data-d="-1" aria-label="Bớt">−</button><output id="fCount">1</output><button type="button" data-d="1" aria-label="Thêm">+</button></div></div>
+        <div class="stepper" data-for="count"><button type="button" data-d="-1" aria-label="Bớt">−</button><output id="fCount">1</output><button type="button" data-d="1" aria-label="Thêm">+</button></div></div>
       <div class="cond"><span class="lab">Khách mời của</span>
         <div class="seg" id="segSide"><button type="button" data-v="Nhà trai" class="on">Nhà trai</button><button type="button" data-v="Nhà gái">Nhà gái</button></div></div>
-      <div class="full"><label for="fPhone">Số điện thoại</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="Không bắt buộc"></div>
+      <div class="full cond veg"><span class="lab">Số người dùng tiệc chay</span>
+        <div class="veg-row"><div class="stepper" data-for="chay"><button type="button" data-d="-1" aria-label="Bớt suất chay">−</button><output id="fVeg">0</output><button type="button" data-d="1" aria-label="Thêm suất chay">+</button></div>
+        <small class="hint">Tính trong số người tham dự. Để 0 nếu không dùng chay.</small></div></div>
       <div class="full"><label for="fWish">Lời chúc gửi cô dâu chú rể</label><textarea id="fWish" placeholder="Viết đôi lời chúc..."></textarea></div>
       <input type="text" name="website" id="fHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="submit"><button class="btn solid" type="submit">Gửi xác nhận</button><span class="msg" id="fMsg"></span></div>
@@ -925,19 +931,26 @@ $("#tl").innerHTML = CONFIG.program.map(s => `<li><div class="ic"><svg viewBox="
 
 /* ---------- RSVP ---------- */
 (() => {
-  const form = $("#rf"); let attend = "Có", side = "Nhà trai", count = 1;
+  const form = $("#rf"); let attend = "Có", side = "Nhà trai", count = 1, chay = 0;
   if (guest !== CONFIG.defaultGuest) $("#fName").value = guest;
   const seg = (el, cb) => el.onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("button", el).forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); };
   seg($("#segAttend"), v => { attend = v; form.classList.toggle("no", v === "Không"); });
   seg($("#segSide"), v => side = v);
-  $$(".stepper button", form).forEach(b => b.onclick = () => { count = Math.min(20, Math.max(1, count + +b.dataset.d)); $("#fCount").textContent = count; });
+  // số người (1–20) và số suất chay (0 → số người); bớt người thì suất chay tự giảm theo
+  const show = () => { $("#fCount").textContent = count; $("#fVeg").textContent = chay; };
+  $$(".stepper button", form).forEach(b => b.onclick = () => {
+    const d = +b.dataset.d;
+    if (b.parentElement.dataset.for === "chay") chay = Math.min(count, Math.max(0, chay + d));
+    else { count = Math.min(20, Math.max(1, count + d)); chay = Math.min(chay, count); }
+    show();
+  });
   let sending = false;
   form.onsubmit = async e => {
     e.preventDefault(); if (sending) return;
     const name = $("#fName").value.trim(), msg = $("#fMsg");
     if (!name) { msg.textContent = "Kính mong quý khách nhập họ tên."; $("#fName").focus(); return; }
     const data = { ten: name, thamdu: attend, songuoi: attend === "Có" ? count : 0, khachcua: side,
-                   sdt: $("#fPhone").value.trim(), loichuc: $("#fWish").value.trim(),
+                   chay: attend === "Có" ? chay : 0, loichuc: $("#fWish").value.trim(),
                    link: guest === CONFIG.defaultGuest ? "" : guest, website: $("#fHp").value };
     const btn = $("button[type=submit]", form); sending = true; btn.disabled = true; btn.textContent = "Đang gửi..."; msg.textContent = "";
     try {
@@ -956,7 +969,7 @@ $("#tl").innerHTML = CONFIG.program.map(s => `<li><div class="ic"><svg viewBox="
     }
     try { localStorage.setItem("rsvp-sent", "1"); } catch (_) {}
     form.innerHTML = `<div class="done"><div class="script">Trân trọng cảm ơn</div><div class="caps" style="font-size:14px;margin-top:6px">${esc(name)}</div><p>${attend === "Có"
-      ? `Gia đình đã ghi nhận ${count} người tham dự. Hân hạnh được đón tiếp quý khách ngày ${B.dateDots}.` : "Chân thành cảm ơn quý khách đã gửi lời chúc đến gia đình chúng tôi."}</p></div>`;
+      ? `Gia đình đã ghi nhận ${count} người tham dự${chay ? `, trong đó ${chay} suất chay` : ""}. Hân hạnh được đón tiếp quý khách ngày ${B.dateDots}.` : "Chân thành cảm ơn quý khách đã gửi lời chúc đến gia đình chúng tôi."}</p></div>`;
   };
 })();
 
