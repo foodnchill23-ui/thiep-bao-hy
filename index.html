@@ -489,7 +489,7 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
     <div class="who"><span class="eyebrow" data-bind="brideRole"></span><div class="script" data-bind-html="brideFull2"></div></div>
   </div>
   <div class="ann-foot reveal">
-    <span class="eyebrow">Hôn lễ đã được cử hành</span>
+    <span class="eyebrow" data-bind="cerLabel">Hôn lễ được cử hành</span>
     <div class="caps" style="font-size:13px" data-bind="cerWhen"></div>
     <div class="date" data-bind="cerDots"></div>
     <div class="caps" style="font-size:12px;color:var(--soft)" data-bind="cerLunar"></div>
@@ -712,7 +712,10 @@ const B = {
   partyTime: CONFIG.party.time, partyTimeVN: CONFIG.party.time.replace(/^(\d+):(\d+)$/, (m, h, mi) => `${h.padStart(2, "0")} giờ ${mi}`), venueName: CONFIG.party.venue, venueAddr: CONFIG.party.address,
   venueHall: CONFIG.party.hall, rsvpBy: CONFIG.rsvp.by,
   ...(() => { const [y, m, d] = CONFIG.ceremony.date.split("-").map(Number), w = WD[new Date(y, m - 1, d).getDay()];
-     return { cerDots: `${pad(d)} . ${pad(m)} . ${y}`, cerWhen: w, cerLunar: CONFIG.ceremony.lunar }; })(),
+     // Trước ngày cưới: "Hôn lễ được cử hành"; từ 0 giờ ngày cưới (giờ Việt Nam) trở đi: "Hôn lễ đã được cử hành"
+     const done = Date.now() >= Date.UTC(y, m - 1, d) - 7 * 3600e3;
+     return { cerDots: `${pad(d)} . ${pad(m)} . ${y}`, cerWhen: w, cerLunar: CONFIG.ceremony.lunar,
+              cerLabel: done ? "Hôn lễ đã được cử hành" : "Hôn lễ được cử hành" }; })(),
 };
 $$("[data-bind]").forEach(el => el.textContent = B[el.dataset.bind] ?? "");
 $$("[data-bind-html]").forEach(el => el.innerHTML = B[el.dataset.bindHtml] ?? "");
@@ -782,6 +785,7 @@ function reveal() { $("#cover").classList.add("gone"); setTimeout(() => document
 function dockCheck() { $("#dock").classList.toggle("show", !$("#cover").classList.contains("gone") ? false : scrollY > innerHeight * .55); }
 addEventListener("scroll", dockCheck, { passive: true });
 function openInvite() {
+  window.Music && Music.ensure();                                 // phát nhạc ngay trong cú bấm "Mở thiệp"
   const env = $("#env"); if (env.classList.contains("open")) return;
   env.classList.add("open"); $("#cover").classList.add("opening");
   const b = env.getBoundingClientRect();
@@ -791,7 +795,6 @@ function openInvite() {
     h.style.setProperty("--dx", (Math.random() * 2 - 1) * 46 + "vw"); h.style.setProperty("--dy", -(Math.random() * 50 + 10) + "vh"); h.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
     document.body.appendChild(h); setTimeout(() => h.remove(), 2600);
   }
-  window.Music && Music.ensure();
   setTimeout(reveal, 1900);
 }
 // Chạm bất kỳ đâu trên màn hình bìa = mở thiệp (và bật nhạc trong cùng cú chạm)
@@ -815,15 +818,21 @@ window.Music = (() => {
   const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, t0 = performance.now();
     fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = from + (to - from) * k; if (k === 1) { clearInterval(fadeT); done && done(); } }, 30); };
   const setUI = on => { btn.classList.toggle("on", on); btn.classList.toggle("wait", !on && !userOff); };
-  const EVTS = ["pointerdown", "touchstart", "keydown", "click"];
+  // iPhone/iPad chỉ cho phát tiếng khi NHẤC NGÓN TAY (touchend/pointerup/click), không nhận lúc vừa chạm (touchstart/pointerdown)
+  const EVTS = ["touchend", "pointerup", "click", "keydown"];
+  // iOS 17+: phát như ứng dụng nghe nhạc → không bị tắt tiếng khi iPhone gạt chế độ im lặng (nhất là trong Zalo/Messenger)
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   const arm = () => EVTS.forEach(e => document.addEventListener(e, unlock, { capture: true, passive: true }));
   const disarm = () => EVTS.forEach(e => document.removeEventListener(e, unlock, { capture: true }));
-  function unlock(e) { if (e && e.target && e.target.closest && e.target.closest("#musicBtn")) return; disarm(); if (!userOff && a.paused) play(); }
+  // chỉ gỡ lắng nghe khi nhạc đã thực sự phát (cú chạm không hợp lệ thì chờ cú chạm sau)
+  function unlock(e) { if (e && e.target && e.target.closest && e.target.closest("#musicBtn")) return; if (!userOff && a.paused) play(); }
+  a.addEventListener("playing", () => { disarm(); setUI(true); });
+  a.addEventListener("pause", () => setUI(false));
   function play() {
     if (!ok) return; userOff = false; a.volume = Math.min(a.volume, vol);
     const pr = a.play();
     (pr && pr.then ? pr : Promise.resolve()).then(() => { setUI(true); fade(vol, 500); })
-      .catch(err => { setUI(false); if (err && err.name === "NotAllowedError") arm(); });
+      .catch(err => { if (a.paused) setUI(false); if (err && err.name === "NotAllowedError") arm(); });
   }
   function pause() { userOff = true; disarm(); setUI(false); fade(0, 300, () => a.pause()); }
   btn.onclick = () => (a.paused || userOff ? play() : pause());
