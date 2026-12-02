@@ -1038,22 +1038,21 @@ document.addEventListener("click", async e => {
 
 /* ---------- reveal + dock highlight ---------- */
 
-/* ---------- cân hai tên: giữ nguyên cỡ chữ, giãn khoảng cách chữ của tên ngắn cho rộng bằng tên dài ---------- */
+/* ---------- cân hai tên: giữ nguyên cỡ chữ, giãn đều các chữ cái của tên ngắn cho rộng bằng tên dài ---------- */
 function balanceNames() {
   const pairs = [...$$(".axis")].map(a => { const n = a.querySelectorAll(".nm"); return n.length === 2 ? [n[0], n[1]] : null; }).filter(Boolean);
   const hs = $$("#hero .names .script"); if (hs.length === 2) pairs.push([hs[0], hs[1]]);
   const tw = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
   pairs.forEach(([a, b]) => {
-    [a, b].forEach(e => { e.style.letterSpacing = e.style.wordSpacing = ""; });
+    [a, b].forEach(e => { e.style.letterSpacing = e.style.wordSpacing = e.style.marginRight = e.style.paddingLeft = ""; });
     const wa = tw(a), wb = tw(b); if (!wa || !wb) return;
     const [sm, lg] = wa < wb ? [a, b] : [b, a];
     const gap = Math.abs(wb - wa); if (gap < 2) return;
-    const txt = sm.textContent.trim(), spaces = (txt.match(/\s+/g) || []).length, gaps = txt.replace(/\s+/g, "").length;
-    const fsz = parseFloat(getComputedStyle(sm).fontSize);
-    const ws = Math.min(gap * .3 / Math.max(spaces, 1), fsz * .3);          // 30% vào khoảng trống giữa hai chữ
-    const ls = Math.min((gap - ws * spaces) / gaps, fsz * .09);              // 70% rải đều giữa các ký tự
-    sm.style.wordSpacing = `calc(.18em + ${ws}px)`;
+    const n = [...sm.textContent.trim()].length - 1;                        // giãn đều giữa các chữ cái (kể cả khoảng trắng)
+    const ls = gap / n;
     sm.style.letterSpacing = ls + "px";
+    // trình duyệt cộng thêm khoảng giãn sau chữ cuối → bù lại để tên vẫn đúng vị trí
+    if (getComputedStyle(sm).display === "inline") sm.style.marginRight = -ls + "px"; else sm.style.paddingLeft = ls + "px";
   });
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(balanceNames);
