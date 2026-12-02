@@ -1047,9 +1047,10 @@ function balanceNames() {
     [a, b].forEach(e => { e.style.letterSpacing = e.style.wordSpacing = e.style.marginRight = e.style.paddingLeft = ""; });
     const wa = tw(a), wb = tw(b); if (!wa || !wb) return;
     const [sm, lg] = wa < wb ? [a, b] : [b, a];
-    const gap = Math.abs(wb - wa); if (gap < 2) return;
-    const n = [...sm.textContent.trim()].length - 1;                        // giãn đều giữa các chữ cái (kể cả khoảng trắng)
-    const ls = gap / n;
+    sm.style.wordSpacing = ".06em";                                         // "Chí" và "Thiện" sát lại một chút
+    const target = Math.max(wa, wb) * .9;                                   // tên ngắn ≈ 90% tên dài: mắt nhìn thấy bằng nhau
+    const gap = target - tw(sm); if (gap < 1) return;
+    const ls = gap / ([...sm.textContent.trim()].length - 1);               // giãn đều giữa các chữ cái
     sm.style.letterSpacing = ls + "px";
     // trình duyệt cộng thêm khoảng giãn sau chữ cuối → bù lại để tên vẫn đúng vị trí
     if (getComputedStyle(sm).display === "inline") sm.style.marginRight = -ls + "px"; else sm.style.paddingLeft = ls + "px";
