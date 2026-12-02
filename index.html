@@ -650,7 +650,7 @@ const CONFIG = {
 
   party: { time: "11:00", end: "14:00",
            venue: "Pavillon Tân Sơn Nhất", hall: "Sảnh Amber",
-           address: "202 Hoàng Văn Thụ, Phú Nhuận, TP. Hồ Chí Minh",
+           address: "202 Hoàng Văn Thụ, P. Đức Nhuận, TP. Hồ Chí Minh",
            mapQuery: "Tan Son Nhat Pavillon 202 Hoàng Văn Thụ",
            mapLink: "",
            phone: "" },
@@ -1038,7 +1038,7 @@ document.addEventListener("click", async e => {
 /* ---------- chống nhảy chữ (máy đời cũ chưa hỗ trợ text-wrap) ---------- */
 (() => {
   // các cụm luôn đi liền nhau (không bị tách xuống dòng)
-  const keep = ["chúng tôi", "Tân Sơn Nhất", "Hồ Chí Minh", "Phú Nhuận", "Hoàng Văn Thụ", "Sơn Nhất", "chú rể", "cô dâu", "chung vui",
+  const keep = ["chúng tôi", "Tân Sơn Nhất", "Hồ Chí Minh", "Phú Nhuận", "Đức Nhuận", "P. Đức Nhuận", "Hoàng Văn Thụ", "Sơn Nhất", "chú rể", "cô dâu", "chung vui",
     "Sảnh Amber", "không thể tham dự", "gia đình chúng tôi", "gia đình", "CC BY 4.0", "Kevin MacLeod", "in D Major", "Tiệc cưới", "Hội nghị", "sân bay", "Chủ Nhật", "Thứ Bảy", "năm Bính Ngọ", "Bính Ngọ"]
     .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"))
     .concat(["ngày\\s+\\d+", "tháng\\s+(?:\\d+|Chạp|Giêng)", "\\d+\\s+giờ(?:\\s+\\d+)?"]);
