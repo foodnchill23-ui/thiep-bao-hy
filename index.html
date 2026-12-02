@@ -1038,29 +1038,22 @@ document.addEventListener("click", async e => {
 
 /* ---------- reveal + dock highlight ---------- */
 
-/* ---------- cân hai tên: "Chí Thiện" và "Cẩm Nhung" rộng gần bằng nhau ---------- */
+/* ---------- cân hai tên: giữ nguyên cỡ chữ, giãn khoảng cách chữ của tên ngắn cho rộng bằng tên dài ---------- */
 function balanceNames() {
   const pairs = [...$$(".axis")].map(a => { const n = a.querySelectorAll(".nm"); return n.length === 2 ? [n[0], n[1]] : null; }).filter(Boolean);
   const hs = $$("#hero .names .script"); if (hs.length === 2) pairs.push([hs[0], hs[1]]);
+  const tw = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
   pairs.forEach(([a, b]) => {
-    [a, b].forEach(e => { e.style.fontSize = e.style.letterSpacing = e.style.wordSpacing = ""; });
-    const tw = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-    const wa = tw(a), wb = tw(b);
-    if (!wa || !wb) return;
-    const [sm, lg, ws, wl] = wa < wb ? [a, b, wa, wb] : [b, a, wb, wa];
-    const r = wl / ws; if (r < 1.03) return;
-    const k = Math.pow(r, .25);                                    // phóng chữ ngắn, thu chữ dài một chút
-    const fs = e => parseFloat(getComputedStyle(e).fontSize);
-    const f1 = fs(sm), f2 = fs(lg);
-    sm.style.fontSize = (f1 * k) + "px"; lg.style.fontSize = (f2 / k) + "px";
-    const gap = tw(lg) - tw(sm);   // phần chênh còn lại
-    if (gap > 1) {
-      const chars = sm.textContent.replace(/\s/g, "").length, spaces = (sm.textContent.trim().match(/\s+/g) || []).length;
-      const perSpace = Math.min(gap * .5 / Math.max(spaces, 1), fs(sm) * .25);
-      sm.style.wordSpacing = `calc(.18em + ${perSpace}px)`;
-      const rest = gap - perSpace * spaces;
-      if (rest > 0) sm.style.letterSpacing = Math.min(rest / Math.max(chars - 1, 1), fs(sm) * .04) + "px";
-    }
+    [a, b].forEach(e => { e.style.letterSpacing = e.style.wordSpacing = ""; });
+    const wa = tw(a), wb = tw(b); if (!wa || !wb) return;
+    const [sm, lg] = wa < wb ? [a, b] : [b, a];
+    const gap = Math.abs(wb - wa); if (gap < 2) return;
+    const txt = sm.textContent.trim(), spaces = (txt.match(/\s+/g) || []).length, gaps = txt.replace(/\s+/g, "").length;
+    const fsz = parseFloat(getComputedStyle(sm).fontSize);
+    const ws = Math.min(gap * .3 / Math.max(spaces, 1), fsz * .3);          // 30% vào khoảng trống giữa hai chữ
+    const ls = Math.min((gap - ws * spaces) / gaps, fsz * .09);              // 70% rải đều giữa các ký tự
+    sm.style.wordSpacing = `calc(.18em + ${ws}px)`;
+    sm.style.letterSpacing = ls + "px";
   });
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(balanceNames);
