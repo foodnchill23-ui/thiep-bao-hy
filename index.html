@@ -698,14 +698,14 @@ const CONFIG = {
   photos: [
     { id:"01", w:[600,1000,1600], r:0.6653 },
     { id:"02", w:[600,1000,1600], r:0.6666 },
-    { id:"03", w:[600,1000,1600], r:0.667 },
+    { id:"03", w:[600,1000,1600], r:0.6667 },
     { id:"04", w:[600,1000,1600], r:0.6667 },
     { id:"05", w:[600,1000,1600], r:0.6667 },
     { id:"06", w:[900,1600,2400], r:1.5 },
     { id:"07", w:[600,1000,1600], r:0.6667 },
     { id:"08", w:[600,1000,1600], r:0.6667 },
     { id:"09", w:[600,1000,1600], r:0.6667 },
-    { id:"10", w:[600,1000,1600], r:0.6667 },
+    { id:"10", w:[600,1000,1600], r:0.667 },
     { id:"11", w:[900,1600,2400], r:1.4999 }
   ],
   photoPlaceholders: 11,
@@ -956,16 +956,16 @@ $("#tl").innerHTML = CONFIG.program.map(s => `<li><div class="ic"><svg viewBox="
 /* ---------- album + lightbox ---------- */
 (() => {
   const list = CONFIG.photos.length ? CONFIG.photos : Array(CONFIG.photoPlaceholders).fill("");
-  const set = p => p.w.map(w => `anh/${p.id}-${w}.jpg ${w}w`).join(", ");
+  const set = p => p.w.map(w => `anh/${p.id}-${w}.jpg?b=2 ${w}w`).join(", ");
   // cỡ hiển thị từng ô để trình duyệt chọn ảnh vừa đủ nét (ô lớn ~1/2 bề rộng, ô nhỏ ~1/4; điện thoại gấp đôi)
   const sizes = p => (p.id === "01" || p.r > 1) ? "(max-width:640px) 100vw, 50vw" : "(max-width:640px) 50vw, 25vw";
   const tile = (p, i) => `<div class="tile a${i + 1}" data-i="${i}">${p
-    ? `<img loading="${i < 3 ? "eager" : "lazy"}" decoding="async" srcset="${set(p)}" sizes="${sizes(p)}" src="anh/${p.id}-${p.w[1]}.jpg" alt="Ảnh cưới Chí Thiện & Cẩm Nhung ${i + 1}">`
+    ? `<img loading="${i < 3 ? "eager" : "lazy"}" decoding="async" srcset="${set(p)}" sizes="${sizes(p)}" src="anh/${p.id}-${p.w[1]}.jpg?b=2" alt="Ảnh cưới Chí Thiện & Cẩm Nhung ${i + 1}">`
     : `<div class="ph">Ảnh ${i + 1}</div>`}</div>`;
   const mono = `<div class="tile mono" aria-hidden="true"><span class="eyebrow">Thiệp Báo Hỷ</span><div class="script axis"><span class="nm">${esc(CONFIG.groom.short)}</span><span class="heart-sep">♥</span><span class="nm">${esc(CONFIG.bride.short)}</span></div><div class="d">${CONFIG.date.split("-").reverse().join(" . ")}</div></div>`;
   $("#albumGrid").innerHTML = list.map((p, i) => tile(p, i)).join("");
   const lb = $("#lb"); let cur = 0;
-  const draw = () => { const s = list[cur]; $(".stage", lb).innerHTML = s ? `<img srcset="${set(s)}" sizes="${s.r > 1 ? "88vw" : "(max-width:640px) 88vw, 54vh"}" src="anh/${s.id}-${s.w[s.w.length - 1]}.jpg" alt="">` : `<div class="ph">Ảnh ${cur + 1}</div>`; $(".cnt", lb).textContent = `${cur + 1} / ${list.length}`; };
+  const draw = () => { const s = list[cur]; $(".stage", lb).innerHTML = s ? `<img srcset="${set(s)}" sizes="${s.r > 1 ? "88vw" : "(max-width:640px) 88vw, 54vh"}" src="anh/${s.id}-${s.w[s.w.length - 1]}.jpg?b=2" alt="">` : `<div class="ph">Ảnh ${cur + 1}</div>`; $(".cnt", lb).textContent = `${cur + 1} / ${list.length}`; };
   const pre = i => { const s = list[(i + list.length) % list.length]; if (s) { const im = new Image(); im.sizes = s.r > 1 ? "88vw" : "54vh"; im.srcset = set(s); } };
   const go = d => { cur = (cur + d + list.length) % list.length; draw(); pre(cur + d); };
   $("#albumGrid").onclick = e => { const t = e.target.closest(".tile[data-i]"); if (t) { cur = +t.dataset.i; draw(); lb.classList.add("on"); pre(cur + 1); pre(cur - 1); } };
