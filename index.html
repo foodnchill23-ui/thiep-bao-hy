@@ -241,18 +241,18 @@ body.pre #hero > *{opacity:0;transform:translateY(16px)}
 
 /* ================= ALBUM ================= */
 .album-wrap{container-type:inline-size}
-/* 7 ảnh dọc + 2 ảnh ngang, bố cục so le cân đối (4 cột):
+/* 9 ảnh dọc + 2 ảnh ngang, bố cục so le cân đối (4 cột):
    [ 1 1 ][2][3]
    [ 1 1 ][4][5]
-   [ 6 6 ][7][8]      6, 9: ảnh ngang (ô 2 cột ≈ tỉ lệ 3:2)
-   [ ♥ ♥ ][ 9 9 ]     ♥: ô chữ ký tên hai bạn, cân với ảnh ngang phía trên */
+   [ 6 6 ][7][8]      6, 11: ảnh ngang (ô 2 cột ≈ tỉ lệ 3:2)
+   [9][10][11 11]  */
 .album{--g:clamp(8px,1vw,14px);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);
   grid-auto-rows:calc((100cqw - 3 * var(--g)) / 4 * 1.4)}
 .album .a1{grid-column:1/3;grid-row:1/3}
 .album .a2{grid-column:3;grid-row:1}.album .a3{grid-column:4;grid-row:1}
 .album .a4{grid-column:3;grid-row:2}.album .a5{grid-column:4;grid-row:2}
 .album .a6{grid-column:1/3;grid-row:3}.album .a7{grid-column:3;grid-row:3}.album .a8{grid-column:4;grid-row:3}
-.album .mono{grid-column:1/3;grid-row:4}.album .a9{grid-column:3/5;grid-row:4}
+.album .a9{grid-column:1;grid-row:4}.album .a10{grid-column:2;grid-row:4}.album .a11{grid-column:3/5;grid-row:4}
 .album .mono{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);text-align:center;
   background:linear-gradient(160deg,#FFFFFF,#FCF1EE);cursor:default;outline:1px solid var(--line);outline-offset:-12px}
 .album .mono .eyebrow{color:var(--soft)}
@@ -435,11 +435,11 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
   .rf .submit .btn{width:100%}
   .gift .btn{width:100%}
   .gifts{grid-template-columns:minmax(0,520px)}
-  /* album 2 cột: ảnh lớn · 2 cặp ảnh dọc · ảnh ngang · 1 cặp · ảnh ngang */
+  /* album 2 cột: ảnh lớn · 2 cặp ảnh dọc · ảnh ngang · 2 cặp · ảnh ngang */
   .album{grid-template-columns:1fr 1fr;grid-auto-rows:calc((100cqw - var(--g)) / 2 * 1.45)}
   .album .tile{grid-column:auto;grid-row:auto}
   .album .a1{grid-column:1/-1;grid-row:span 2}
-  .album .a6,.album .a9{grid-column:1/-1;grid-row:span 1}
+  .album .a6,.album .a11{grid-column:1/-1;grid-row:span 1}
   .album .mono{display:none}
   .tl li{gap:var(--s2)}
   .note{text-align:left}
@@ -697,16 +697,18 @@ const CONFIG = {
   // Thứ tự: 1 ảnh lớn · 4 ảnh dọc · 1 ảnh ngang · 2 ảnh dọc · 1 ảnh ngang
   photos: [
     { id:"01", w:[600,1000,1600], r:0.6653 },
-    { id:"02", w:[600,1000,1600], r:0.6653 },
-    { id:"03", w:[600,1000,1600], r:0.6667 },
-    { id:"04", w:[600,1000,1600], r:0.6666 },
+    { id:"02", w:[600,1000,1600], r:0.6666 },
+    { id:"03", w:[600,1000,1600], r:0.667 },
+    { id:"04", w:[600,1000,1600], r:0.6667 },
     { id:"05", w:[600,1000,1600], r:0.6667 },
     { id:"06", w:[900,1600,2400], r:1.5 },
     { id:"07", w:[600,1000,1600], r:0.6667 },
     { id:"08", w:[600,1000,1600], r:0.6667 },
-    { id:"09", w:[900,1600,2400], r:1.4999 }
+    { id:"09", w:[600,1000,1600], r:0.6667 },
+    { id:"10", w:[600,1000,1600], r:0.6667 },
+    { id:"11", w:[900,1600,2400], r:1.4999 }
   ],
-  photoPlaceholders: 9,
+  photoPlaceholders: 11,
 
   gifts: [
     { who: "Chú rể", name: "Chí Thiện", bank: "Ngân hàng ...", account: "0000000000", holder: "NGUYEN CHI THIEN",    qr: "" },
@@ -961,7 +963,7 @@ $("#tl").innerHTML = CONFIG.program.map(s => `<li><div class="ic"><svg viewBox="
     ? `<img loading="${i < 3 ? "eager" : "lazy"}" decoding="async" srcset="${set(p)}" sizes="${sizes(p)}" src="anh/${p.id}-${p.w[1]}.jpg" alt="Ảnh cưới Chí Thiện & Cẩm Nhung ${i + 1}">`
     : `<div class="ph">Ảnh ${i + 1}</div>`}</div>`;
   const mono = `<div class="tile mono" aria-hidden="true"><span class="eyebrow">Thiệp Báo Hỷ</span><div class="script axis"><span class="nm">${esc(CONFIG.groom.short)}</span><span class="heart-sep">♥</span><span class="nm">${esc(CONFIG.bride.short)}</span></div><div class="d">${CONFIG.date.split("-").reverse().join(" . ")}</div></div>`;
-  $("#albumGrid").innerHTML = list.map((p, i) => (i === 8 ? mono : "") + tile(p, i)).join("");
+  $("#albumGrid").innerHTML = list.map((p, i) => tile(p, i)).join("");
   const lb = $("#lb"); let cur = 0;
   const draw = () => { const s = list[cur]; $(".stage", lb).innerHTML = s ? `<img srcset="${set(s)}" sizes="${s.r > 1 ? "88vw" : "(max-width:640px) 88vw, 54vh"}" src="anh/${s.id}-${s.w[s.w.length - 1]}.jpg" alt="">` : `<div class="ph">Ảnh ${cur + 1}</div>`; $(".cnt", lb).textContent = `${cur + 1} / ${list.length}`; };
   const pre = i => { const s = list[(i + list.length) % list.length]; if (s) { const im = new Image(); im.sizes = s.r > 1 ? "88vw" : "54vh"; im.srcset = set(s); } };
