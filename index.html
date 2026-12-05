@@ -323,20 +323,29 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
 .gift-close{grid-column:1/-1;justify-self:center}
 .gift-thanks{grid-column:1/-1;text-align:center;margin-bottom:var(--s1)}
 .gifts.show .gift{animation:giftIn .8s cubic-bezier(.2,.7,.2,1) both}
-.gifts.show .gift:nth-child(2){animation-delay:.15s}
+.gifts.show .gift:nth-of-type(2){animation-delay:.15s}
 @keyframes giftIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
 .gifts[hidden]{display:none!important}
 .gifts{margin-top:var(--s4);display:grid;grid-template-columns:repeat(2,minmax(0,580px));justify-content:center;gap:clamp(20px,3vw,40px)}
 .gift{min-width:0;background:var(--paper);border:1px solid var(--line);padding:clamp(24px,3vw,42px);display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;gap:var(--s3);align-items:center}
-.gift > div{min-width:0;max-width:100%}
-/* màn hình rộng: mã QR bên trái, thông tin bên phải */
-@media (min-width:1280px){.gift{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:clamp(24px,2.4vw,36px)}}
-.qr{width:clamp(160px,14vw,210px);aspect-ratio:1/1;border:1px dashed #BDB5AC;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--sans);font-size:13px;line-height:1.6;color:var(--mute);padding:14px;background:#fff}
-.qr img{width:100%;height:100%;object-fit:contain}
+.gift > div{min-width:0;max-width:100%;width:100%}
+
+.qr-wrap{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-wrap figcaption{font-family:var(--slab);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
+.qr{width:clamp(200px,17vw,236px);aspect-ratio:1/1;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--sans);font-size:13px;line-height:1.6;color:var(--mute);padding:12px;background:#fff;box-shadow:0 14px 30px -22px rgba(150,50,40,.45)}
+.qr img{width:100%;height:100%;object-fit:contain;image-rendering:crisp-edges}
 .gift .script{white-space:nowrap;font-size:clamp(40px,3.4vw,54px);color:var(--red);margin:var(--s1) 0 var(--s2)}
 .gift .row{font-family:var(--slab);font-size:14px;letter-spacing:.06em;line-height:1.9}
 .gift .row b{font-weight:500;letter-spacing:.14em}
-.gift .btn{margin-top:var(--s3);max-width:100%;padding-left:20px;padding-right:20px}
+.gift .row.bank b{color:var(--red);letter-spacing:.24em;font-size:16px}
+.gift .row.full{font-family:var(--serif);font-size:13px;letter-spacing:0;color:var(--soft);line-height:1.5;margin-bottom:6px}
+.gift .row.acc{font-weight:500;font-size:22px;letter-spacing:.12em;line-height:1.5}
+.gbtns{display:grid;gap:10px;width:min(100%,300px);margin:var(--s3) auto 0}
+.gbtns .btn{width:100%;margin:0}
+.gift .btn{max-width:100%;padding-left:20px;padding-right:20px}
+.gift-tip{grid-column:1/-1;max-width:520px;justify-self:center;line-height:1.6;text-align:center;font-size:13px;color:var(--soft);margin:0}
+@media (min-width:901px){.gift-tip{display:none}}
+.gift-tip b{font-weight:600;color:var(--ink,inherit)}
 
 /* ================= THANKS ================= */
 #thanks{scroll-margin-top:-20px;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(110% 90% at 50% 30%,#D23A34 0%,#C42F2A 55%,#A9241F 100%);color:#FFF8F3;padding-bottom:calc(var(--pad-y) + 80px);overflow:hidden}
@@ -705,8 +714,8 @@ const CONFIG = {
   photoPlaceholders: 8,
 
   gifts: [
-    { who: "Chú rể", name: "Chí Thiện", bank: "Ngân hàng ...", account: "0000000000", holder: "NGUYEN CHI THIEN",    qr: "" },
-    { who: "Cô dâu",  name: "Cẩm Nhung", bank: "Ngân hàng ...", account: "0000000000", holder: "DUONG THI CAM NHUNG", qr: "" },
+    { who: "Chú rể", name: "Chí Thiện", bank: "BIDV", bankFull: "Ngân hàng TMCP Đầu tư & Phát triển Việt Nam", account: "3102143609", holder: "NGUYEN CHI THIEN",    qr: "qua/qr-chu-re.svg", card: "qua/ma-qr-chu-re.png" },
+    { who: "Cô dâu",  name: "Cẩm Nhung", bank: "VIB",  bankFull: "Ngân hàng TMCP Quốc tế Việt Nam",              account: "005596576",  holder: "DUONG THI CAM NHUNG", qr: "qua/qr-co-dau.svg", card: "qua/ma-qr-co-dau.png" },
   ],
 
   // endpoint: dán link Web App của Google Apps Script (dạng https://script.google.com/macros/s/.../exec)
@@ -1017,10 +1026,12 @@ $("#tl").innerHTML = CONFIG.program.map(s => `<li><div class="ic"><svg viewBox="
 })();
 
 /* ---------- gifts ---------- */
-$("#gifts").innerHTML = CONFIG.gifts.map(g => `<div class="gift"><div class="qr">${g.qr ? `<img src="${esc(g.qr)}" alt="Mã QR ${esc(g.bank)}">` : "Ảnh mã VietQR gốc<br>sẽ đặt tại đây"}</div>
+$("#gifts").innerHTML = CONFIG.gifts.map(g => `<div class="gift"><figure class="qr-wrap"><div class="qr">${g.qr ? `<img src="${esc(g.qr)}" alt="Mã VietQR ${esc(g.bank)} – ${esc(g.holder)}">` : "Ảnh mã VietQR<br>sẽ đặt tại đây"}</div><figcaption>VietQR · Napas 247</figcaption></figure>
   <div><span class="eyebrow">${esc(g.who)}</span><div class="script">${esc(g.name)}</div>
-    <div class="row">${esc(g.bank)}</div><div class="row">STK: <b>${esc(g.account.replace(/(\d{4})(?=\d)/g, "$1 "))}</b></div><div class="row">${esc(g.holder)}</div>
-    <button class="btn" data-copy="${esc(g.account)}">Sao chép số tài khoản</button></div></div>`).join("");
+    <div class="row bank"><b>${esc(g.bank)}</b></div><div class="row full">${esc(g.bankFull || "")}</div>
+    <div class="row acc">${esc(g.account)}</div><div class="row">${esc(g.holder)}</div>
+    <div class="gbtns"><button class="btn" data-copy="${esc(g.account)}">Sao chép số tài khoản</button>${g.card ? `<a class="btn ghost" href="${esc(g.card)}" download="ma-qr-${esc(g.who === "Chú rể" ? "chu-re" : "co-dau")}.png">Lưu mã QR</a>` : ""}</div></div></div>`).join("");
+$("#gifts").insertAdjacentHTML("beforeend", `<p class="gift-tip">Trên điện thoại: bấm <b>Lưu mã QR</b>, mở ứng dụng ngân hàng rồi chọn quét mã từ ảnh trong thư viện.</p>`);
 
 /* ---------- hộp quà: chạm 3 lần để mở, chạm lần nữa để đóng ---------- */
 (() => {
