@@ -542,14 +542,14 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
     <div class="mid"></div>
     <div class="parent"><span class="eyebrow">女方家长</span><div class="p" data-bind="brideFather"></div><div class="p" data-bind="brideMother"></div></div>
   </div>
-  <div class="ann-text reveal"><div class="caps"><b>新婚之喜</b>谨为我们的孩子举行婚礼</div></div>
+  <div class="ann-text reveal"><div class="caps"><b>结婚典礼</b>谨为两家儿女喜结连理</div></div>
   <div class="couple reveal">
     <div class="who"><span class="eyebrow" data-bind="groomRole"></span><div class="script" data-bind-html="groomFull2"></div></div>
     <svg class="fpmini fp-auto" viewBox="0 0 200 180" aria-hidden="true"></svg>
     <div class="who"><span class="eyebrow" data-bind="brideRole"></span><div class="script" data-bind-html="brideFull2"></div></div>
   </div>
   <div class="ann-foot reveal">
-    <span class="eyebrow" data-bind="cerLabel">婚礼定于</span>
+    <span class="eyebrow" data-bind="cerLabel">婚礼吉日</span>
     <div class="caps" style="font-size:13px" data-bind="cerWhen"></div>
     <div class="date" data-bind="cerDots"></div>
     <div class="caps" style="font-size:12px;color:var(--soft)" data-bind="cerLunar"></div>
@@ -582,8 +582,8 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
   <div class="head reveal"><span class="eyebrow">婚宴地点与交通</span><div class="script">诚挚邀请</div><div class="divider">♥</div></div>
   <div class="party-row">
     <div class="pcard reveal">
-      <div class="caps">诚挚邀请<br><span class="dots" data-bind="guest"></span></div>
-      <div class="caps" style="margin-top:var(--s3)">莅临我们的婚宴<br>地点</div>
+      <div class="caps">恭请<br><span class="dots" data-bind="guest"></span></div>
+      <div class="caps" style="margin-top:var(--s3)">拨冗光临喜宴<br>席设</div>
       <div class="script venue" data-bind="venueName"></div>
       <div class="caps" style="font-size:12px;color:var(--mute)" data-bind="venueHall"></div>
       <div class="dtable">
@@ -632,8 +632,8 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
         <div class="seg" id="segAttend"><button type="button" data-v="Có" class="on">欣然出席</button><button type="button" data-v="Không">遗憾无法出席</button></div></div>
       <div class="cond"><span class="lab">出席人数</span>
         <div class="stepper" data-for="count"><button type="button" data-d="-1" aria-label="减少">−</button><output id="fCount">1</output><button type="button" data-d="1" aria-label="增加">+</button></div></div>
-      <div class="cond"><span class="lab">您是哪方的宾客？</span>
-        <div class="seg" id="segSide"><button type="button" data-v="Nhà trai" class="on">男方</button><button type="button" data-v="Nhà gái">女方</button></div></div>
+      <div class="cond"><span class="lab">您是哪一方的亲友？</span>
+        <div class="seg" id="segSide"><button type="button" data-v="Nhà trai" class="on">男方亲友</button><button type="button" data-v="Nhà gái">女方亲友</button></div></div>
       <div class="cond"><span class="lab">是否需要素食？</span>
         <div class="seg" id="segVeg"><button type="button" data-v="Không" class="on">不需要</button><button type="button" data-v="Có">需要</button></div></div>
       <div class="cond veg-more" id="vegMore"><span class="lab">素食份数</span>
@@ -649,7 +649,7 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
 <!-- ================= GIFT ================= -->
 <section id="gift" class="bg2">
   <div class="head reveal"><span class="eyebrow">礼盒</span><div class="script">贺喜心意</div><div class="divider">♥</div>
-    <p class="lead">一份心意，<span style="display:inline-block">代替喜宴当天温暖的握手祝福。</span></p></div>
+    <p class="lead">寄一份心意，<span style="display:inline-block">代替亲临道贺的那声恭喜。</span></p></div>
   <div class="gbox-wrap reveal" id="gboxWrap">
     <button class="gbox" id="gbox" aria-label="打开礼盒">
       <span class="gb-shadow"></span>
@@ -666,7 +666,7 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
 <section id="thanks">
   <svg class="fp fp-auto" data-color="#FFFFFF" viewBox="0 0 200 180" aria-hidden="true"></svg>
   <div class="script big">衷心感谢</div>
-  <p class="lead">感谢您与我们两家共同分享这份喜悦</p>
+  <p class="lead">您前来与我们两家共享这份喜悦</p>
   <div class="script names axis" data-bind-html="coupleHeart"></div>
   <div class="d" data-bind="dateDots"></div>
   <div class="credit" id="musicCredit" hidden></div>
@@ -793,7 +793,7 @@ const B = {
      // Trước ngày cưới: "Hôn lễ được cử hành"; từ 0 giờ ngày cưới (giờ Việt Nam) trở đi: "Hôn lễ đã được cử hành"
      const done = Date.now() >= Date.UTC(y, m - 1, d) - 7 * 3600e3;
      return { cerDots: `${y} . ${pad(m)} . ${pad(d)}`, cerWhen: w, cerLunar: CONFIG.ceremony.lunar,
-              cerLabel: done ? "婚礼已于" : "婚礼定于" }; })(),
+              cerLabel: done ? "婚礼已隆重举行" : "婚礼吉日" }; })(),
 };
 $$("[data-bind]").forEach(el => el.textContent = B[el.dataset.bind] ?? "");
 $$("[data-bind-html]").forEach(el => el.innerHTML = B[el.dataset.bindHtml] ?? "");
