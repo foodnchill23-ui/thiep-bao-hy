@@ -466,7 +466,16 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
-<style></style></head>
+<style></style><style>
+#lang{position:fixed;z-index:111;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;padding:3px;gap:2px;
+  background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 18px -12px rgba(120,40,30,.45)}
+#lang a{display:flex;align-items:center;justify-content:center;min-width:44px;height:32px;padding:0 12px;border-radius:999px;text-decoration:none;
+  font-family:'Roboto Slab','Noto Serif SC',serif;font-size:12px;letter-spacing:.12em;color:var(--soft);transition:background .2s,color .2s}
+#lang a[lang="zh-CN"]{letter-spacing:.06em;font-size:13px}
+#lang a[aria-current]{background:var(--red);color:#fff}
+@media (hover:hover){#lang a:not([aria-current]):hover{color:var(--red)}}
+</style>
+</head>
 <body class="locked pre">
 
 <!-- ================= COVER ================= -->
@@ -660,6 +669,9 @@ form.rf{background:var(--paper);border:1px solid var(--line);padding:clamp(26px,
   <a href="#party" data-s="Venue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Venue</span></a>
   <a href="#rsvp" data-s="RSVP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 6l9 7 9-7"/></svg><span>RSVP</span></a>
   <a href="#thanks" data-s="Thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.6 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Thanks</span></a>
+</nav>
+<nav id="lang" aria-label="Language / 语言">
+  <a href="../en/" data-l="en" lang="en" aria-current="true">EN</a><a href="../zh/" data-l="zh" lang="zh-CN">中文</a>
 </nav>
 <button id="musicBtn" class="fab" hidden aria-label="Music on/off" title="Music on/off"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 <div id="toast" role="status"></div>
@@ -1128,6 +1140,13 @@ addEventListener("resize", () => { clearTimeout(window.__bn); window.__bn = setT
   ns.forEach(n => { const t = n.nodeValue.replace(re, m => m.replace(/\s+/g, "\u00A0")); if (t !== n.nodeValue) n.nodeValue = t; });
 })();
 $$("#hero > *").forEach((el, i) => el.style.setProperty("--i", i));
+/* chuyển ngôn ngữ: giữ tên khách (?khach=…) và bỏ qua bìa nếu khách đã mở thiệp */
+$$("#lang a").forEach(a => a.addEventListener("click", e => {
+  if (a.hasAttribute("aria-current")) { e.preventDefault(); return; }
+  const q = new URLSearchParams(location.search); q.delete("mo");
+  if ($("#cover").classList.contains("gone")) q.set("mo", "");
+  e.preventDefault(); location.href = a.getAttribute("href") + (q.toString() ? "?" + q.toString().replace(/mo=(&|$)/, "mo$1") : "");
+}));
 $$("#dock a").forEach(a => a.addEventListener("click", e => {
   const t = document.querySelector(a.getAttribute("href")); if (!t) return;
   e.preventDefault();
